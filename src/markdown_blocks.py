@@ -1,6 +1,7 @@
+from enum import Enum
+
 from htmlnode import HTMLNode, ParentNode
 from inline_markdown import text_to_textnodes
-from enum import Enum
 from textnode import TextNode, TextType, text_node_to_html_node
 
 
@@ -9,10 +10,11 @@ class BlockType(Enum):
     HEADING = "heading"
     CODE = "code"
     QUOTE = "quote"
-    UNORDERED_LIST = "unordered_list"
-    ORDERED_LIST = "ordered_list"
+    OLIST = "ordered_list"
+    ULIST = "unordered_list"
 
-def markdown_to_blocks(markdown: str):
+
+def markdown_to_blocks(markdown: str) -> list[str]:
     blocks = markdown.split("\n\n")
     filtered_blocks = []
     for block in blocks:
@@ -22,8 +24,10 @@ def markdown_to_blocks(markdown: str):
         filtered_blocks.append(block)
     return filtered_blocks
 
+
 def block_to_block_type(block: str) -> BlockType:
-    lines = block.split()
+    lines = block.split("\n")
+
     if block.startswith(("# ", "## ", "### ", "#### ", "##### ", "###### ")):
         return BlockType.HEADING
     if len(lines) > 1 and lines[0] == "```" and lines[-1] == "```":
@@ -37,15 +41,16 @@ def block_to_block_type(block: str) -> BlockType:
         for line in lines:
             if not line.startswith("- "):
                 return BlockType.PARAGRAPH
-        return BlockType.UNORDERED_LIST
+        return BlockType.ULIST
     if block.startswith("1. "):
         i = 1
         for line in lines:
             if not line.startswith(f"{i}. "):
                 return BlockType.PARAGRAPH
             i += 1
-        return BlockType.ORDERED_LIST
+        return BlockType.OLIST
     return BlockType.PARAGRAPH
+
 
 def markdown_to_html_node(markdown: str) -> ParentNode:
     blocks = markdown_to_blocks(markdown)
